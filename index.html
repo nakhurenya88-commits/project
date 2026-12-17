@@ -678,7 +678,10 @@ Click Run Safe Command to start the local learning simulator.</pre>
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <h3>Sign In / Register</h3>
-      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Uses a 6-digit email confirmation step and notifies Admin Gideon.</p>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Sign in with Google or use email confirmation.</p>
+      <button class="btn-primary" type="button" style="width:100%;margin-bottom:12px;" onclick="openGoogleSignIn()">
+        <span aria-hidden="true">G</span> Continue with Google
+      </button>
       <div class="field">
         <label for="authEmail">Your Email</label>
         <input id="authEmail" type="email" maxlength="180" autocomplete="email" placeholder="you@example.com" />
@@ -885,6 +888,19 @@ Click Run Safe Command to start the local learning simulator.</pre>
     }
 
     // ===== Auth with Email Confirmation =====
+    function openGoogleSignIn() {
+      const status = document.getElementById("authStatus");
+      const googleUrl = "https://accounts.google.com/signin/v2/identifier";
+      const popup = window.open(googleUrl, "GoogleSignIn", "popup,width=520,height=720");
+      if (!popup) {
+        status.textContent = "Your browser blocked the Google sign-in window. Allow pop-ups and try again.";
+        status.className = "status-msg err";
+        return;
+      }
+      popup.opener = null;
+      status.textContent = "Google sign-in opened in a separate window.";
+      status.className = "status-msg ok";
+    }
     function sendConfirmationCode() {
       const email = document.getElementById("authEmail").value.trim();
       const status = document.getElementById("authStatus");
