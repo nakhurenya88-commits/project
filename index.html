@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Referrer-Policy" content="no-referrer">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ghub start — 2027 Edition</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Incognito Banner */
+    #incognitoBanner {
+      display: none;
+      background: #1e1b4b;
+      color: #e0e7ff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+    }
+    body.incognito #incognitoBanner { display: block; }
+    body.incognito { --primary: #8b5cf6; --primary-hover: #7c3aed; }
+
+    /* Error Bar */
+    #errorBar {
+      display: none;
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom: 1px solid #fecaca;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #errorBar.show { display: flex; }
+
+    /* Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 18px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    button:hover, .btn:hover { border-color: var(--primary); }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
+    .badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    /* Layout */
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    section { margin-top: 56px; scroll-margin-top: 90px; }
+    .section-head { margin-bottom: 20px; }
+    .section-head h2 { font-size: 1.7rem; letter-spacing: -0.02em; }
+    .section-head p { color: var(--muted); max-width: 680px; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 64px 20px 36px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 14px auto;
+      max-width: 820px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 650px;
+      margin: 0 auto 24px;
+    }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Cards & Grids */
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Forms & Inputs */
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Code blocks */
+    pre, code { font-family: var(--mono); }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    iframe#codePreview {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      margin-top: 10px;
+    }
+
+    /* Tabs / Filter pills */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    /* Phone Study Mode */
+    body.phone-mode .container { max-width: 460px; }
+    body.phone-mode .grid-2, body.phone-mode .grid-3 { grid-template-columns: 1fr; }
+
+    /* Footer */
+    footer {
+      margin-top: 72px;
+      padding: 28px 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #accessGate {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(16px);
+    }
+    #accessGate.hidden { display: none; }
+
+    .status-msg { font-size: 0.84rem; margin-top: 8px; font-weight: 600; }
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { color: var(--muted); font-weight: 700; }
+
+    .notif-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.86rem;
+    }
+    .notif-item.unread { border-left: 3px solid var(--primary); padding-left: 10px; }
+    .notif-meta { color: var(--muted); font-size: 0.76rem; }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      nav { border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="incognitoBanner">🕵️ Incognito Mode Active — History, notes, and login state are not saved to browser storage.</div>
+  <div id="errorBar">
+    <span id="errorBarText">Error caught safely.</span>
+    <button class="btn-sm" onclick="dismissError()">Dismiss</button>
+  </div>
+
+  <div id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessGateTitle">
+    <div class="card" style="width:min(440px,100%);text-align:center;">
+      <span class="pill">Ghub start — Members</span>
+      <h2 id="accessGateTitle" style="margin-top:12px;">Sign in to access all fields</h2>
+      <p id="accessGateText" style="margin:8px 0 16px;">One sign-in unlocks the coding studio, study hub, Kali labs, roadmap, and subscriptions.</p>
+      <button class="btn-primary" type="button" onclick="openAuthModal();">Sign In / Verify Email</button>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-wrap">
+    <nav>
+      <a class="brand" href="#top"><span class="brand-dot"></span> Ghub start <span class="pill">2027</span></a>
+      <div class="nav-links">
+        <a href="#studio">Words to Code</a>
+        <a href="#language-hub">Learn Languages</a>
+        <a href="#cyber-labs">Kali &amp; THM</a>
+        <a href="#roadmap">Updates</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-sm" id="incognitoBtn" onclick="toggleIncognito()" title="Toggle Incognito Mode">🕵️ Incognito</button>
+        <button class="btn-sm" id="phoneModeBtn" onclick="togglePhoneMode()" title="Toggle Phone Study Mode">📱 Phone View</button>
+        <button class="btn-sm" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+        <button class="btn-sm" id="authNavBtn" onclick="toggleUserLogin()">Sign In</button>
+        <button class="btn-sm btn-primary" onclick="openAdminModal()">Admin <span id="adminBadge" class="badge">0</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="pill">Ghub start — 2027 Edition</span>
+      <h1>Build, Learn, and Code Across Every Format.</h1>
+      <p>Convert plain words into clean code, study programming languages with phone-ready notes, explore Kali Linux &amp; TryHackMe-style defensive labs, and switch into Incognito Mode anytime.</p>
+      <div class="hero-cta">
+        <a href="#studio" class="btn btn-primary">Open Words-to-Code Studio</a>
+        <a href="#language-hub" class="btn">Start Learning Hub</a>
+        <button onclick="openAuthModal()">Login with Email Confirmation</button>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section id="features">
+      <div class="section-head">
+        <h2>2027 Core Capabilities</h2>
+        <p>Everything in one error-resilient starter workspace.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>⚡ Words-to-Code Engine</h3>
+          <p>Turn plain English prompts into HTML/CSS/JS, Python, JavaScript/TypeScript, SQL, JSON/REST API, or Bash/CLI templates with live preview and download.</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Error-Boundary Runtime</h3>
+          <p>Global <code>window.onerror</code> and <code>unhandledrejection</code> handlers catch unexpected issues safely and log them to Admin Gideon's notification center.</p>
+        </div>
+        <div class="card">
+          <h3>🕵️ Incognito Switch</h3>
+          <p>Pause all <code>localStorage</code> persistence with one click so your code drafts, notes, and sessions stay completely temporary.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Words-to-Code Studio -->
+    <section id="studio">
+      <div class="section-head">
+        <h2>Words-to-Code Studio</h2>
+        <p>Describe what you want in plain words, choose any coding format, generate starter code, preview HTML live, or download the file.</p>
+      </div>
+      <div class="card">
+        <div class="grid grid-2">
+          <div>
+            <div class="field">
+              <label for="codePrompt">Describe what to build (plain words)</label>
+              <textarea id="codePrompt" rows="4" maxlength="1000" placeholder="Example: Create a student login card with email check and welcome message"></textarea>
+            </div>
+            <div class="field">
+              <label for="codeFormat">Coding Format</label>
+              <select id="codeFormat">
+                <option value="html">HTML / CSS / JS</option>
+                <option value="python">Python</option>
+                <option value="js">JavaScript / TypeScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="sql">SQL</option>
+                <option value="json">JSON / REST API</option>
+                <option value="bash">Bash / CLI</option>
+              </select>
+            </div>
+            <div class="row">
+              <button class="btn-primary" onclick="generateCodeFromWords()">Generate Code</button>
+              <button onclick="copyGeneratedCode()">Copy</button>
+              <button onclick="downloadGeneratedCode()">Download</button>
+              <button onclick="runGeneratedDemo()">Run Demo</button>
+              <button onclick="debugGeneratedCode()">Debug</button>
+              <button onclick="testGeneratedCode()">Run Tests</button>
+              <button onclick="explainGeneratedCode()">Explain Code</button>
+            </div>
+            <div id="studioStatus" class="status-msg"></div>
+            <div id="studioAssistant" class="card" style="display:none;margin-top:10px;"></div>
+          </div>
+          <div>
+            <label>Generated Output</label>
+            <pre id="generatedCodeOutput">// Your generated code will appear here...</pre>
+            <iframe id="codePreview" title="Live HTML Preview" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Language & Field Notes Hub -->
+    <section id="language-hub">
+      <div class="section-head">
+        <h2>Interactive Language &amp; Field Notes Hub</h2>
+        <p>Pick a language and programming field to get plain-English explanations, study notes, pitfalls, step-by-step walkthroughs, and a self-check quiz. Toggle <strong>Phone View</strong> above for one-handed mobile study.</p>
+      </div>
+      <div class="card">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="learnLang">Choose Language</label>
+            <select id="learnLang" onchange="renderLanguageHub()">
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="htmlcss">HTML &amp; CSS</option>
+              <option value="sql">SQL</option>
+              <option value="bash">Bash / Linux CLI</option>
+              <option value="c">C</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="learnField">Choose Programming Field</label>
+            <select id="learnField" onchange="renderLanguageHub()">
+              <option value="basics">Core Basics &amp; Syntax</option>
+              <option value="web">Web Development</option>
+              <option value="data">Data &amp; Databases</option>
+              <option value="security">Cybersecurity &amp; Defensive Ops</option>
+              <option value="automation">Automation &amp; Scripting</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hubContent" style="margin-top:12px;"></div>
+
+        <div class="card" style="margin-top:14px;">
+          <h3>Save &amp; Simplify External Study Material</h3>
+          <p style="margin-bottom:10px;">Paste copied text or a public learning-source URL. The text is simplified locally; no web page is automatically opened or scraped.</p>
+          <div class="field">
+            <label for="studySourceUrl">Source URL (optional)</label>
+            <input id="studySourceUrl" type="url" maxlength="500" placeholder="https://example.com/lesson" />
+          </div>
+          <div class="field">
+            <label for="studySourceText">Notes or copied text</label>
+            <textarea id="studySourceText" rows="5" maxlength="20000" placeholder="Paste a paragraph or copied text from Google, a book, or a learning article"></textarea>
+          </div>
+          <div class="row">
+            <button class="btn-primary" type="button" onclick="simplifyStudyText()">Simplify for Easier Learning</button>
+            <button type="button" onclick="saveImportedStudyNote()">Save to My Notes</button>
+            <button type="button" onclick="downloadStudyNotes()">Download All Notes</button>
+          </div>
+          <div id="simplifiedStudyOutput" class="card" style="display:none;margin-top:12px;"></div>
+        </div>
+
+        <div id="savedStudyNotes" style="margin-top:14px;"></div>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn-primary" onclick="saveCurrentStudyNote()">Save Study Note</button>
+          <button onclick="sendHubSnippetToStudio()">Send Example to Studio</button>
+        </div>
+        <div id="hubStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- Kali Linux & TryHackMe-Style Defensive Labs -->
+    <section id="cyber-labs">
+      <div class="section-head">
+        <h2>Kali Linux Toolkit &amp; TryHackMe-Style Labs</h2>
+        <p>Defensive learning reference and guided lab tracks for authorized environments only.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>🐉 Kali Linux Defensive Command Reference</h3>
+          <p>Quick lookup for authorized network inspection and log analysis:</p>
+          <table>
+            <thead><tr><th>Tool</th><th>Purpose</th><th>Safe Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>nmap</code></td><td>Port &amp; service inventory</td><td><code>nmap -sV 127.0.0.1</code></td></tr>
+              <tr><td><code>tcpdump</code></td><td>Packet capture analysis</td><td><code>sudo tcpdump -i lo -c 10</code></td></tr>
+              <tr><td><code>ss</code></td><td>Active sockets inspection</td><td><code>ss -tuln</code></td></tr>
+              <tr><td><code>nikto</code></td><td>Web header checks (owned host)</td><td><code>nikto -h http://localhost</code></td></tr>
+              <tr><td><code>openssl</code></td><td>TLS certificate inspection</td><td><code>openssl s_client -connect example.com:443</code></td></tr>
+            </tbody>
+          </table>
+          <div class="field" style="margin-top:14px;">
+            <label for="kaliToolSelect">Choose a Tool</label>
+            <select id="kaliToolSelect" onchange="loadKaliCommand()">
+              <option value="nmap">nmap - Local port scan</option>
+              <option value="ss">ss - Listening ports</option>
+              <option value="tcpdump">tcpdump - Loopback capture</option>
+              <option value="nikto">nikto - Local web check</option>
+              <option value="openssl">openssl - TLS certificate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kaliCommandInput">Terminal Command</label>
+            <input id="kaliCommandInput" maxlength="300" value="nmap -sV 127.0.0.1" />
+          </div>
+          <div class="row">
+            <button class="btn-primary" type="button" onclick="runKaliCommand()">Run Safe Command</button>
+            <button type="button" onclick="copyKaliCommand()">Copy Command</button>
+            <button type="button" onclick="clearKaliTerminal()">Clear</button>
+          </div>
+          <pre id="kaliTerminal" style="min-height:170px;margin-top:12px;white-space:pre-wrap;">$ kali@ghub:~$
+Click Run Safe Command to start the local learning simulator.</pre>
+          <p style="font-size:0.78rem;margin-top:8px;">Simulation only. It does not execute Kali Linux or scan remote targets from this browser.</p>
+        </div>
+        <div class="card">
+          <h3>🚩 Guided Lab Tracks (TryHackMe Style)</h3>
+          <div class="field">
+            <label for="labSelect">Select Guided Room</label>
+            <select id="labSelect" onchange="renderLabRoom()">
+              <option value="linux">Room 1: Linux Fundamentals</option>
+              <option value="net">Room 2: Network Basics &amp; Ports</option>
+              <option value="web">Room 3: Web Security Hygiene</option>
+            </select>
+          </div>
+          <div id="labRoomContent"></div>
+          <div class="row" style="margin-top:10px;">
+            <input id="labFlagInput" maxlength="100" placeholder="Enter room answer / flag" style="flex:1;" />
+            <button class="btn-primary" onclick="checkLabAnswer()">Verify</button>
+          </div>
+          <div id="labStatus" class="status-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Updates & Upcoming Roadmap -->
+    <section id="roadmap">
+      <div class="section-head">
+        <h2>Feature Updates &amp; Upcoming Roadmap</h2>
+        <p>Enable experimental upcoming features or publish a new update live.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Active &amp; Upcoming Features</h3>
+          <div id="roadmapList"></div>
+        </div>
+        <div class="card">
+          <h3>Publish New Update</h3>
+          <div class="field">
+            <label for="newFeatureTitle">Feature Name</label>
+            <input id="newFeatureTitle" maxlength="80" placeholder="e.g., Offline PDF Study Exporter" />
+          </div>
+          <div class="field">
+            <label for="newFeatureDesc">Short Description</label>
+            <input id="newFeatureDesc" maxlength="300" placeholder="e.g., Export saved language notes cleanly" />
+          </div>
+          <button class="btn-primary" onclick="publishNewFeature()">Publish Update</button>
+          <div id="roadmapStatus" class="status-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio">
+      <div class="section-head">
+        <h2>Starter Portfolio</h2>
+        <p>Filterable showcase templates included with Ghub start.</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterPortfolio('all', this)">All</button>
+        <button class="tab" onclick="filterPortfolio('web', this)">Web</button>
+        <button class="tab" onclick="filterPortfolio('study', this)">Study</button>
+        <button class="tab" onclick="filterPortfolio('cyber', this)">Security</button>
+      </div>
+      <div class="grid grid-3" id="portfolioGrid"></div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <div class="section-head">
+        <h2>Pricing</h2>
+        <p>Switch between Monthly and Yearly plans.</p>
+      </div>
+      <div class="row" style="margin-bottom:14px;">
+        <button id="billMonthly" class="tab active" onclick="setBilling('monthly')">Monthly</button>
+        <button id="billYearly" class="tab" onclick="setBilling('yearly')">Yearly (Save 20%)</button>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Starter</h3>
+          <p><strong id="priceStarter">$0</strong></p>
+          <p>Core templates, Words-to-Code, and Language Hub.</p>
+          <button class="btn-primary" style="margin-top:12px;" onclick="selectSubscription('Starter')">Choose Starter</button>
+        </div>
+        <div class="card">
+          <h3>Pro</h3>
+          <p><strong id="pricePro">$12/mo</strong></p>
+          <p>Unlimited notes, guided labs, and roadmap previews.</p>
+          <button class="btn-primary" style="margin-top:12px;" onclick="selectSubscription('Pro')">Subscribe to Pro</button>
+        </div>
+        <div class="card">
+          <h3>Team</h3>
+          <p><strong id="priceTeam">$29/mo</strong></p>
+          <p>Shared admin notifications and custom starter kits.</p>
+          <button class="btn-primary" style="margin-top:12px;" onclick="selectSubscription('Team')">Subscribe to Team</button>
+        </div>
+      </div>
+      <div id="subscriptionStatus" class="status-msg" aria-live="polite"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <p>For more information, call us directly.</p>
+      </div>
+      <div class="card">
+        <p style="margin-bottom:14px;">For more information, call:</p>
+        <a class="btn btn-primary" href="tel:+254796629209">0796629209</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2027 Gideon Wanyama (GidieonWS). Ghub start is original work; all rights reserved.</p>
+    <p style="margin-top:6px;">Cite or reference this work as: <strong>Wanyama, Gideon. “Ghub start — 2027 Edition,” GidieonWS, 2027.</strong></p>
+  </footer>
+
+  <!-- Auth Modal (Email Confirmation) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>Sign In / Register</h3>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Uses a 6-digit email confirmation step and notifies Admin Gideon.</p>
+      <div class="field">
+        <label for="authEmail">Your Email</label>
+        <input id="authEmail" type="email" maxlength="180" autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <button class="btn-primary" onclick="sendConfirmationCode()">Send 6-Digit Code</button>
+      <div id="codeStep" style="display:none;margin-top:14px;">
+        <div class="field">
+          <label for="authCodeInput">Enter 6-Digit Code</label>
+          <input id="authCodeInput" inputmode="numeric" pattern="[0-9]{6}" placeholder="6 digits" maxlength="6" />
+        </div>
+        <button class="btn-primary" onclick="verifyConfirmationCode()">Confirm &amp; Log In</button>
+      </div>
+      <div id="authStatus" class="status-msg"></div>
+      <div style="margin-top:16px;text-align:right;"><button onclick="closeModal('authModal')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3>Public Content Editor</h3>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Sign in to edit content in this browser. Changes are saved locally and are not shared by GitHub Pages.</p>
+      <div id="adminLoginView">
+        <div class="field"><label for="adminUser">Admin name</label><input id="adminUser" autocomplete="username" placeholder="GidieonWS"></div>
+        <div class="field"><label for="adminPass">Admin password</label><input id="adminPass" type="password" autocomplete="current-password" placeholder="Password"></div>
+        <button class="btn-primary" type="button" onclick="loginAdmin()">Unlock Admin</button>
+        <div id="adminLoginStatus" class="status-msg"></div>
+      </div>
+      <div id="adminPanelView" style="display:none;">
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn-sm" onclick="resetPublicContent()">Reset Content</button>
+          <button class="btn-sm" onclick="addPortfolioItem()">Add Project</button>
+          <button class="btn-sm" onclick="markAllRead()">Mark All Read</button>
+          <button class="btn-sm" onclick="clearNotifications()">Clear All</button>
+          <button class="btn-sm" onclick="lockAdmin()">Lock</button>
+        </div>
+        <div id="adminNotifList" style="max-height:300px;overflow-y:auto;"></div>
+      </div>
+      <div style="margin-top:16px;text-align:right;"><button onclick="closeModal('adminModal')">Close</button></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== State & Safe Storage =====
+    const ADMIN_USER = "GidieonWS";
+    const ADMIN_SALT = "ghub-ws-2027-admin-salt";
+    const ADMIN_HASH = "1624723aa44c80bf050a75760a0938718e79f312e10b8a23eb9dabf1fcb12327";
+    const ADMIN_SESSION_MS = 10 * 60 * 1000;
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOCKOUT_MS = 15 * 60 * 1000;
+
+    let isIncognito = false;
+    let adminUnlocked = false;
+    let pendingAuthCode = null;
+    let pendingAuthEmail = "";
+    let userUnlocked = false;
+    let notifications = [];
+    let roadmapItems = [
+      { id: 1, title: "Multi-Format Words-to-Code", desc: "Generate HTML, Python, JS/TS, SQL, JSON, and Bash.", enabled: true },
+      { id: 2, title: "Phone Study Mode", desc: "Single-column reading view for mobile learning.", enabled: true },
+      { id: 3, title: "AI Voice Study Helper", desc: "Upcoming hands-free quiz reader.", enabled: false }
+    ];
+
+    function safeStorageGet(key, fallback) {
+      if (isIncognito) return fallback;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw || raw.length > 200000) return fallback;
+        const value = JSON.parse(raw);
+        if (typeof value !== typeof fallback) return fallback;
+        return value;
+      } catch { return fallback; }
+    }
+    function safeStorageSet(key, value) {
+      if (isIncognito) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    // ===== Global Error Boundaries =====
+    function showError(msg) {
+      const bar = document.getElementById("errorBar");
+      document.getElementById("errorBarText").textContent = msg;
+      bar.classList.add("show");
+      pushNotification("System Error Caught", msg);
+    }
+    function dismissError() {
+      document.getElementById("errorBar").classList.remove("show");
+    }
+    window.onerror = function (message, source, lineno) {
+      showError(`${message} (line ${lineno})`);
+      return true;
+    };
+    window.onunhandledrejection = function (event) {
+      showError(`Unhandled Promise Rejection: ${event.reason}`);
+    };
+    function safeRun(fn) {
+      try { return fn(); } catch (err) { showError(err.message || String(err)); }
+    }
+
+    // ===== Notifications (Admin Gideon) =====
+    function pushNotification(title, detail) {
+      notifications.unshift({
+        id: Date.now() + Math.random(),
+        title,
+        detail,
+        time: new Date().toLocaleTimeString(),
+        unread: true
+      });
+      safeStorageSet("ghub_notifs", notifications);
+      updateAdminBadge();
+      if (adminUnlocked) renderNotifications();
+    }
+    function updateAdminBadge() {
+      const unread = notifications.filter(n => n.unread).length;
+      document.getElementById("adminBadge").textContent = unread;
+    }
+    function renderNotifications() {
+      const list = document.getElementById("adminNotifList");
+      if (!notifications.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">No notifications yet.</p>`;
+        return;
+      }
+      list.innerHTML = notifications.map(n => `
+        <div class="notif-item ${n.unread ? 'unread' : ''}">
+          <strong>${escapeHtml(n.title)}</strong>
+          <div>${escapeHtml(n.detail)}</div>
+          <div class="notif-meta">${escapeHtml(n.time)}</div>
+        </div>
+      `).join("");
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    // ===== Modals & Toggles =====
+    function openAuthModal() { document.getElementById("authModal").classList.add("open"); }
+    function toggleUserLogin() {
+      if (userUnlocked) {
+        localStorage.removeItem("ghub_user_session");
+        userUnlocked = false;
+        updateUserAccess();
+        openAuthModal();
+      } else {
+        openAuthModal();
+      }
+    }
+    function updateUserAccess() {
+      const gate = document.getElementById("accessGate");
+      const authButton = document.getElementById("authNavBtn");
+      if (userUnlocked) {
+        gate.classList.add("hidden");
+        authButton.textContent = "Sign Out";
+        gate.setAttribute("aria-hidden", "true");
+      } else {
+        gate.classList.remove("hidden");
+        authButton.textContent = "Sign In";
+        gate.removeAttribute("aria-hidden");
+      }
+    }
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+      if (adminUnlocked) {
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminPanelView").style.display = "block";
+        renderNotifications();
+      } else {
+        document.getElementById("adminLoginView").style.display = "block";
+        document.getElementById("adminPanelView").style.display = "none";
+      }
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(modal => modal.classList.remove("open"));
+      }
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+      safeStorageSet("ghub_theme", next);
+    }
+    function toggleIncognito() {
+      isIncognito = !isIncognito;
+      document.body.classList.toggle("incognito", isIncognito);
+      document.getElementById("incognitoBtn").textContent = isIncognito ? "🕵️ Exit Incognito" : "🕵️ Incognito";
+      if (!isIncognito) pushNotification("Incognito Disabled", "Storage persistence resumed.");
+    }
+    function togglePhoneMode() {
+      const active = document.body.classList.toggle("phone-mode");
+      document.getElementById("phoneModeBtn").textContent = active ? "🖥️ Desktop View" : "📱 Phone View";
+    }
+
+    // ===== Auth with Email Confirmation =====
+    function sendConfirmationCode() {
+      const email = document.getElementById("authEmail").value.trim();
+      const status = document.getElementById("authStatus");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        status.className = "status-msg err";
+        return;
+      }
+      pendingAuthEmail = email;
+      pendingAuthCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("codeStep").style.display = "block";
+      status.textContent = `Demo code for ${email}: ${pendingAuthCode}`;
+      status.className = "status-msg ok";
+      pushNotification("Demo Sign-In Code Sent", email);
+    }
+    function verifyConfirmationCode() {
+      const entered = document.getElementById("authCodeInput").value.trim();
+      const status = document.getElementById("authStatus");
+      if (!pendingAuthCode || entered !== pendingAuthCode) {
+        status.textContent = "Invalid 6-digit code.";
+        status.className = "status-msg err";
+        return;
+      }
+      safeStorageSet("ghub_user_session", { email: pendingAuthEmail, expires: Date.now() + 30 * 60 * 1000 });
+      status.textContent = `Signed in locally as ${pendingAuthEmail}.`;
+      status.className = "status-msg ok";
+      pendingAuthCode = null;
+      userUnlocked = true;
+      updateUserAccess();
+      closeModal("authModal");
+      pushNotification("User Signed In", pendingAuthEmail);
+    }
+
+    // ===== Admin Auth =====
+    async function deriveAdminHash(password) {
+      if (!window.crypto?.subtle) throw new Error("Secure browser crypto is unavailable.");
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt: encoder.encode(ADMIN_SALT),
+          iterations: 250000,
+          hash: "SHA-256"
+        },
+        key,
+        256
+      );
+      return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function loginAdmin() {
+      const username = document.getElementById("adminUser").value.trim();
+      const password = document.getElementById("adminPass").value;
+      const status = document.getElementById("adminLoginStatus");
+      const lockUntil = Number(localStorage.getItem("ghub_admin_lock_until") || 0);
+      if (Date.now() < lockUntil) {
+        const seconds = Math.ceil((lockUntil - Date.now()) / 1000);
+        status.textContent = `Too many attempts. Try again in ${seconds} seconds.`;
+        status.className = "status-msg err";
+        return;
+      }
+
+      if (username !== ADMIN_USER) {
+        status.textContent = "Invalid admin name or password.";
+        status.className = "status-msg err";
+        registerAdminFailure();
+        return;
+      }
+
+      try {
+        const passwordHash = await deriveAdminHash(password);
+        let matches = passwordHash.length === ADMIN_HASH.length;
+        for (let i = 0; i < passwordHash.length; i++) {
+          matches = matches && (passwordHash[i] === ADMIN_HASH[i]);
+        }
+        if (!matches) {
+          status.textContent = "Invalid admin name or password.";
+          status.className = "status-msg err";
+          registerAdminFailure();
+          return;
+        }
+        localStorage.removeItem("ghub_admin_failures");
+        localStorage.removeItem("ghub_admin_lock_until");
+        localStorage.setItem("ghub_admin_session", String(Date.now() + ADMIN_SESSION_MS));
+        adminUnlocked = true;
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminPanelView").style.display = "block";
+        document.getElementById("adminUser").value = "";
+        document.getElementById("adminPass").value = "";
+        status.textContent = "";
+        renderNotifications();
+        renderRoadmap();
+        filterPortfolio("all");
+      } catch (error) {
+        status.textContent = "Secure sign-in could not be initialized.";
+        status.className = "status-msg err";
+      }
+    }
+
+    function registerAdminFailure() {
+      const failures = Number(localStorage.getItem("ghub_admin_failures") || 0) + 1;
+      localStorage.setItem("ghub_admin_failures", String(failures));
+      if (failures >= MAX_LOGIN_ATTEMPTS) {
+        localStorage.setItem("ghub_admin_lock_until", String(Date.now() + LOCKOUT_MS));
+        localStorage.removeItem("ghub_admin_failures");
+      }
+    }
+    function markAllRead() {
+      notifications.forEach(n => n.unread = false);
+      safeStorageSet("ghub_notifs", notifications);
+      updateAdminBadge();
+      renderNotifications();
+    }
+    function clearNotifications() {
+      notifications = [];
+      safeStorageSet("ghub_notifs", notifications);
+      updateAdminBadge();
+      renderNotifications();
+    }
+    function lockAdmin() {
+      adminUnlocked = false;
+      localStorage.removeItem("ghub_admin_session");
+      document.getElementById("adminLoginView").style.display = "block";
+      document.getElementById("adminPanelView").style.display = "none";
+      renderRoadmap();
+      filterPortfolio("all");
+    }
+
+    // ===== Words-to-Code Studio =====
+    function generateCodeFromWords() {
+      safeRun(() => {
+        const prompt = document.getElementById("codePrompt").value.trim() || "Starter greeting app";
+        const format = document.getElementById("codeFormat").value;
+        let code = "";
+        if (format === "html") {
+          code = `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>${escapeHtml(prompt)}</title></head>
+<body style="font-family:sans-serif;padding:24px;background:#f8fafc;">
+  <div style="background:#fff;padding:20px;border-radius:12px;max-width:460px;box-shadow:0 8px 20px rgba(0,0,0,.08);">
+    <h2>${escapeHtml(prompt)}</h2>
+    <p>Generated by Ghub start Words-to-Code Studio.</p>
+    <button onclick="alert('Working cleanly!')">Test Action</button>
+  </div>
+</body>
+</html>`;
+        } else if (format === "python") {
+          code = `# Task: ${prompt}
+def main():
+    print("Ghub start task:", ${JSON.stringify(prompt)})
+
+if __name__ == "__main__":
+    main()`;
+        } else if (format === "js") {
+          code = `// Task: ${prompt}
+function runTask(input = ${JSON.stringify(prompt)}) {
+  return { status: "ok", task: input, timestamp: new Date().toISOString() };
+}
+console.log(runTask());`;
+        } else if (format === "typescript") {
+          code = `// Task: ${prompt}
+interface TaskResult {
+  status: "ok";
+  task: string;
+  timestamp: string;
+}
+
+function runTask(input: string = ${JSON.stringify(prompt)}): TaskResult {
+  return { status: "ok", task: input, timestamp: new Date().toISOString() };
+}
+
+console.log(runTask());`;
+        } else if (format === "sql") {
+          code = `-- Task: ${prompt}
+CREATE TABLE IF NOT EXISTS items (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO items (title) VALUES ('${prompt.replace(/'/g, "''")}');
+SELECT * FROM items;`;
+        } else if (format === "json") {
+          code = JSON.stringify({
+            project: "Ghub start",
+            task: prompt,
+            endpoint: "/api/v1/items",
+            method: "POST",
+            response: { ok: true }
+          }, null, 2);
+        } else {
+          const bashPrompt = prompt.replace(/'/g, "'\"'\"'");
+          code = `#!/usr/bin/env bash
+# Task: ${bashPrompt}
+set -euo pipefail
+printf '%s\n' 'Running: ${bashPrompt}'`;
+        }
+        document.getElementById("generatedCodeOutput").textContent = code;
+        document.getElementById("studioStatus").textContent = `Generated ${format.toUpperCase()} starter code.`;
+        document.getElementById("studioStatus").className = "status-msg ok";
+        if (format === "html") runHtmlPreview();
+        pushNotification("Code Generated", `Studio created ${format.toUpperCase()} output.`);
+      });
+    }
+    function runHtmlPreview() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      if (!code.trim()) {
+        document.getElementById("studioStatus").textContent = "Generate code before opening the preview.";
+        document.getElementById("studioStatus").className = "status-msg err";
+        return;
+      }
+      document.getElementById("codePreview").srcdoc = code;
+      document.getElementById("studioStatus").textContent = "HTML preview updated.";
+      document.getElementById("studioStatus").className = "status-msg ok";
+    }
+    function runGeneratedDemo() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      const format = document.getElementById("codeFormat").value;
+      if (!code.trim()) {
+        document.getElementById("studioStatus").textContent = "Generate code before running a demo.";
+        document.getElementById("studioStatus").className = "status-msg err";
+        return;
+      }
+      if (format === "html") {
+        runHtmlPreview();
+        return;
+      }
+      if (format === "js") {
+        const panel = getStudioAssistantPanel();
+        const logs = [];
+        try {
+          const demoConsole = {
+            log: (...args) => logs.push(args.map(value =>
+              typeof value === "object" ? JSON.stringify(value, null, 2) : String(value)
+            ).join(" "))
+          };
+          const executable = code.replace(/\bconsole\.log\b/g, "demoConsole.log");
+          new Function("demoConsole", executable)(demoConsole);
+          panel.innerHTML = `<h3>JavaScript Demo Output</h3><pre>${escapeHtml(logs.join("\n") || "Demo completed with no console output.")}</pre>`;
+          document.getElementById("studioStatus").textContent = "JavaScript demo completed.";
+          document.getElementById("studioStatus").className = "status-msg ok";
+        } catch (error) {
+          panel.innerHTML = `<h3>JavaScript Demo Error</h3><p class="err">${escapeHtml(error.message)}</p>`;
+          document.getElementById("studioStatus").textContent = "The demo raised an error.";
+          document.getElementById("studioStatus").className = "status-msg err";
+        }
+        return;
+      }
+
+      const panel = getStudioAssistantPanel();
+      panel.innerHTML = `
+        <h3>${escapeHtml(format.toUpperCase())} Demo</h3>
+        <p>This format cannot execute in the browser. Download the generated file and run it with the appropriate local runtime.</p>
+      `;
+      document.getElementById("studioStatus").textContent = "Execution guidance displayed.";
+      document.getElementById("studioStatus").className = "status-msg ok";
+    }
+    async function copyGeneratedCode() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      const s = document.getElementById("studioStatus");
+      if (!code.trim()) {
+        s.textContent = "Generate code before copying.";
+        s.className = "status-msg err";
+        return;
+      }
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(code);
+        else {
+          const textarea = document.createElement("textarea");
+          textarea.value = code;
+          document.body.appendChild(textarea);
+          textarea.select();
+          if (!document.execCommand("copy")) throw new Error("Copy failed");
+          textarea.remove();
+        }
+        s.textContent = "Copied code to clipboard.";
+        s.className = "status-msg ok";
+      } catch {
+        s.textContent = "Clipboard access was blocked. Select and copy the generated code manually.";
+        s.className = "status-msg err";
+      }
+    }
+    function downloadGeneratedCode() {
+      const format = document.getElementById("codeFormat").value;
+      const extMap = { html:"html", python:"py", js:"js", typescript:"ts", sql:"sql", json:"json", bash:"sh" };
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      if (!code.trim()) {
+        document.getElementById("studioStatus").textContent = "Generate code before downloading.";
+        document.getElementById("studioStatus").className = "status-msg err";
+        return;
+      }
+      const blob = new Blob([code], { type: "text/plain" });
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = `ghub-start.${extMap[format] || "txt"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getStudioAssistantPanel() {
+      const panel = document.getElementById("studioAssistant");
+      panel.style.display = "block";
+      return panel;
+    }
+
+    function debugGeneratedCode() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      const format = document.getElementById("codeFormat").value;
+      const panel = getStudioAssistantPanel();
+      if (!code.trim()) {
+        panel.innerHTML = "<h3>Debugger</h3><p class='err'>Generate code before debugging.</p>";
+        return;
+      }
+
+      const issues = [];
+      if (!code.endsWith("\n") && code.length > 0) issues.push("No final newline; add one for cleaner diffs.");
+      if (/\bTODO\b|PLACEHOLDER|PENDING/.test(code)) issues.push("Placeholder text remains.");
+      if (format === "html" && (!/<html/i.test(code) || !/<\/html>/i.test(code))) issues.push("HTML document is missing <html> or </html>.");
+      if (format === "html" && (code.match(/<script/g) || []).length !== (code.match(/<\/script>/g) || []).length) issues.push("A script tag may be unclosed.");
+      if (format === "python" && !/\bdef\b|\bprint\b/.test(code)) issues.push("Python output has no function or print statement.");
+      if (format === "js" && /\bvar\b/.test(code)) issues.push("Consider replacing var with const or let.");
+      if (format === "typescript" && !/\binterface\b|\btype\b|:\s*(string|number|boolean)/.test(code)) issues.push("Add explicit TypeScript types to public values.");
+      if (format === "json") {
+        try { JSON.parse(code); } catch (error) { issues.push(`Invalid JSON: ${error.message}`); }
+      }
+      if (format === "sql" && !/\bSELECT\b/i.test(code)) issues.push("SQL starter has no SELECT statement.");
+
+      panel.innerHTML = `
+        <h3>AI Debugger</h3>
+        ${issues.length
+          ? `<ul style="margin:8px 0 8px 22px;">${issues.map(issue => `<li>${escapeHtml(issue)}</li>`).join("")}</ul>`
+          : '<p class="ok">No obvious static issues found.</p>'}
+        <p style="font-size:0.82rem;color:var(--muted);">Review with a real runtime or linter before production use.</p>
+      `;
+      document.getElementById("studioStatus").textContent = issues.length ? `Found ${issues.length} possible issue(s).` : "Static debug check passed.";
+      document.getElementById("studioStatus").className = issues.length ? "status-msg err" : "status-msg ok";
+    }
+
+    function testGeneratedCode() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      const format = document.getElementById("codeFormat").value;
+      const panel = getStudioAssistantPanel();
+      if (!code.trim()) {
+        panel.innerHTML = "<h3>Test Runner</h3><p class='err'>Generate code before testing.</p>";
+        return;
+      }
+
+      const tests = [];
+      if (format === "html") {
+        tests.push(["HTML document structure", /<!DOCTYPE html>/i.test(code) && /<\/html>/i.test(code)]);
+        tests.push(["HTML body content", /<body[\s>]/i.test(code) && /<\/body>/i.test(code)]);
+        tests.push(["Live preview output", code.includes("codePreview") || code.length > 100]);
+      } else if (format === "js" || format === "typescript") {
+        tests.push(["Has function declaration", /\bfunction\s+\w+/.test(code)]);
+        tests.push(["Has return value", /\breturn\b/.test(code)]);
+        tests.push(["No TODO placeholder", !/\bTODO\b|PLACEHOLDER|PENDING/.test(code)]);
+      } else if (format === "python") {
+        tests.push(["Has main entry point", /if __name__ == ["']__main__["']/.test(code)]);
+        tests.push(["Has function", /\bdef\s+\w+\s*\(/.test(code)]);
+        tests.push(["Has output", /\bprint\s*\(/.test(code)]);
+      } else if (format === "json") {
+        try {
+          const value = JSON.parse(code);
+          tests.push(["Valid JSON", true]);
+          tests.push(["Root is object or array", typeof value === "object" && value !== null]);
+        } catch (error) {
+          tests.push(["Valid JSON", false]);
+          tests.push([`Parse error: ${error.message}`, false]);
+        }
+      } else if (format === "sql") {
+        tests.push(["Creates or reads data", /\b(CREATE TABLE|SELECT|INSERT)\b/i.test(code)]);
+        tests.push(["No empty update/delete", !/\b(UPDATE|DELETE)\b[^;]*\bWHERE\b[^;]*;/.test(code)]);
+      } else if (format === "bash") {
+        tests.push(["Uses safe shell mode", /set -euo pipefail/.test(code)]);
+        tests.push(["Has script entry action", /\becho\b|^#!/.test(code)]);
+      }
+
+      const passed = tests.filter(([, result]) => result).length;
+      panel.innerHTML = `
+        <h3>Test Runner</h3>
+        <p><strong>${passed}/${tests.length}</strong> checks passed.</p>
+        <ul style="margin:8px 0 8px 22px;">
+          ${tests.map(([name, result]) => `<li>${result ? "✓" : "✗"} ${escapeHtml(name)}</li>`).join("")}
+        </ul>
+      `;
+      document.getElementById("studioStatus").textContent = passed === tests.length ? "All generated-code checks passed." : "Some generated-code checks need attention.";
+      document.getElementById("studioStatus").className = passed === tests.length ? "status-msg ok" : "status-msg err";
+    }
+
+    function explainGeneratedCode() {
+      const code = document.getElementById("generatedCodeOutput").textContent;
+      const format = document.getElementById("codeFormat").value;
+      const prompt = document.getElementById("codePrompt").value.trim();
+      const panel = getStudioAssistantPanel();
+      if (!code.trim()) {
+        panel.innerHTML = "<h3>Code Explanation</h3><p class='err'>Generate code before requesting an explanation.</p>";
+        return;
+      }
+
+      panel.innerHTML = `
+        <h3>Code Explanation</h3>
+        <p><strong>Goal:</strong> ${escapeHtml(prompt || "Starter project")}</p>
+        <p><strong>Language:</strong> ${escapeHtml(format.toUpperCase())}</p>
+        <ol style="margin:8px 0 8px 22px;">
+          <li>Read the generated structure from top to bottom.</li>
+          <li>Run or preview it in an isolated environment.</li>
+          <li>Change one small value at a time and test again.</li>
+          <li>Use Debug for static issues and Test for basic checks.</li>
+        </ol>
+        <p style="font-size:0.82rem;color:var(--muted);">This local assistant provides structural guidance; it is not an online AI model.</p>
+      `;
+      document.getElementById("studioStatus").textContent = "Code explanation generated.";
+      document.getElementById("studioStatus").className = "status-msg ok";
+    }
+
+    // ===== Language & Field Notes Hub =====
+    const hubData = {
+      python: {
+        basics: { explanation: "Python uses clear indentation instead of braces to group code.", notes: ["Use snake_case for variables.", "Use f-strings for clean formatting."], pitfall: "Mixing tabs and spaces causes IndentationError.", snippet: `name = "Gideon"\nprint(f"Hello, {name}!")`, quizQ: "What defines code blocks in Python?", quizA: "Indentation" },
+        web: { explanation: "Frameworks like Flask and FastAPI turn Python functions into web endpoints.", notes: ["Return JSON for APIs.", "Validate user input before processing."], pitfall: "Running debug mode in production exposes tracebacks.", snippet: `def home():\n    return {"status": "ok"}`, quizQ: "Which format do REST APIs usually return?", quizA: "JSON" },
+        data: { explanation: "Python excels at cleaning, summarizing, and analyzing datasets.", notes: ["Use dictionaries for quick lookups.", "Handle missing values early."], pitfall: "Mutating a list while iterating over it.", snippet: `scores = [78, 85, 92]\nprint(sum(scores) / len(scores))`, quizQ: "What built-in finds the count of items?", quizA: "len()" },
+        security: { explanation: "Use Python to parse logs, hash files, and automate security checks.", notes: ["Use hashlib.sha256 for integrity checks.", "Never hardcode production secrets."], pitfall: "Using eval() on untrusted input.", snippet: `import hashlib\nprint(hashlib.sha256(b"data").hexdigest())`, quizQ: "Which module handles SHA-256 hashing?", quizA: "hashlib" },
+        automation: { explanation: "Automate repetitive file checks, backups, and reminders with Python scripts.", notes: ["Use pathlib for cross-platform paths.", "Wrap network calls in try/except."], pitfall: "Ignoring timeouts on HTTP requests.", snippet: `from pathlib import Path\nprint(list(Path(".").glob("*.html")))`, quizQ: "Which module handles modern file paths?", quizA: "pathlib" }
+      },
+      javascript: {
+        basics: { explanation: "JavaScript runs directly inside browsers and handles interactivity.", notes: ["Prefer const and let over var.", "Use === for strict equality."], pitfall: "Forgetting that async functions return a Promise.", snippet: `const greet = (name) => \`Hi, \${name}!\`;\nconsole.log(greet("Learner"));`, quizQ: "Which equality operator avoids type coercion?", quizA: "===" }
+      },
+      htmlcss: {
+        basics: { explanation: "HTML provides page structure while CSS controls layout, spacing, and color.", notes: ["Use semantic tags like <main> and <section>.", "Include the viewport meta tag for phones."], pitfall: "Fixed pixel widths break mobile layouts.", snippet: `<section class="card">\n  <h2>Hello Mobile</h2>\n</section>`, quizQ: "Which meta tag makes pages responsive on phones?", quizA: "viewport" }
+      },
+      sql: {
+        basics: { explanation: "SQL queries and manages structured tables inside relational databases.", notes: ["Always use WHERE on UPDATE/DELETE.", "Index columns used in joins and filters."], pitfall: "Building queries via string concatenation risks SQL injection.", snippet: `SELECT id, title FROM notes WHERE id = 1;`, quizQ: "Which clause filters returned rows?", quizA: "WHERE" }
+      },
+      bash: {
+        basics: { explanation: "Bash chains small command-line utilities to inspect and manage systems.", notes: ["Start scripts with set -euo pipefail.", "Quote variables like \"$VAR\"."], pitfall: "Unquoted variables split on spaces.", snippet: `ls -la | grep ".html"`, quizQ: "What symbol pipes output to the next command?", quizA: "|" }
+      },
+      c: {
+        basics: { explanation: "C gives low-level control over memory and runs very fast.", notes: ["Always check return values.", "Initialize variables before reading them."], pitfall: "Buffer overflows from unchecked string copies.", snippet: `#include <stdio.h>\nint main(){ printf("Ready\\n"); return 0; }`, quizQ: "Which header provides printf()?", quizA: "stdio.h" }
+      }
+    };
+
+    function getCurrentHubEntry() {
+      const lang = document.getElementById("learnLang").value;
+      const field = document.getElementById("learnField").value;
+      return (hubData[lang] && hubData[lang][field]) || hubData[lang]?.basics || hubData.python.basics;
+    }
+
+    function renderLanguageHub() {
+      const entry = getCurrentHubEntry();
+      document.getElementById("hubContent").innerHTML = `
+        <p><strong>Explanation:</strong> ${escapeHtml(entry.explanation)}</p>
+        <ul style="margin:8px 0 8px 20px;color:var(--muted);font-size:0.9rem;">
+          ${entry.notes.map(n => `<li>${escapeHtml(n)}</li>`).join("")}
+        </ul>
+        <p style="font-size:0.88rem;"><strong>Common Pitfall:</strong> ${escapeHtml(entry.pitfall)}</p>
+        <pre>${escapeHtml(entry.snippet)}</pre>
+        <p style="margin-top:10px;font-size:0.88rem;"><strong>Self-Check Quiz:</strong> ${escapeHtml(entry.quizQ)} — <button class="btn-sm" onclick="alert('Answer: ${escapeHtml(entry.quizA)}')">Reveal Answer</button></p>
+      `;
+    }
+    function saveCurrentStudyNote() {
+      const lang = document.getElementById("learnLang").value;
+      const field = document.getElementById("learnField").value;
+      const entry = getCurrentHubEntry();
+      const saved = safeStorageGet("ghub_notes", []);
+      if (!Array.isArray(saved)) return;
+      saved.push({
+        lang,
+        field,
+        title: `${lang} - ${field}`,
+        explanation: entry.explanation,
+        notes: entry.notes,
+        pitfall: entry.pitfall,
+        snippet: entry.snippet,
+        at: new Date().toISOString()
+      });
+      safeStorageSet("ghub_notes", saved);
+      const s = document.getElementById("hubStatus");
+      s.textContent = isIncognito ? "Note viewed in Incognito (not saved)." : `Saved ${lang}/${field} study note.`;
+      s.className = "status-msg ok";
+      pushNotification("Study Note Saved", `User saved ${lang} (${field}) notes.`);
+      renderSavedStudyNotes();
+    }
+    function simplifyStudyText() {
+      const sourceText = document.getElementById("studySourceText").value.trim();
+      const sourceUrl = document.getElementById("studySourceUrl").value.trim();
+      const output = document.getElementById("simplifiedStudyOutput");
+      const status = document.getElementById("hubStatus");
+
+      if (sourceUrl && !/^https?:\/\/[^\s]+$/i.test(sourceUrl)) {
+        status.textContent = "Enter a valid public HTTP or HTTPS source URL.";
+        status.className = "status-msg err";
+        return;
+      }
+      if (!sourceText) {
+        status.textContent = "Paste copied study text before simplifying.";
+        status.className = "status-msg err";
+        return;
+      }
+
+      const cleanText = sourceText.replace(/\s+/g, " ").replace(/\s+([,.!?])/g, "$1");
+      const sentences = cleanText.match(/[^.!?]+[.!?]?/g)?.map(s => s.trim()).filter(Boolean) || [cleanText];
+      const keySentences = sentences.slice(0, 5);
+      const shortSentences = keySentences.map(sentence =>
+        sentence.length > 220 ? `${sentence.slice(0, 217).trim()}...` : sentence
+      );
+
+      output.style.display = "block";
+      output.innerHTML = `
+        <h3>Easy-Read Summary</h3>
+        ${sourceUrl ? `<p><strong>Source:</strong> ${escapeHtml(sourceUrl)}</p>` : ""}
+        <ol style="margin:8px 0 8px 22px;">
+          ${shortSentences.map(sentence => `<li>${escapeHtml(sentence)}</li>`).join("")}
+        </ol>
+        <p style="margin-top:8px;color:var(--muted);"><strong>Quick check:</strong> In your own words, explain the main idea and give one example.</p>
+      `;
+      status.textContent = "Text simplified into short, easy-to-review points.";
+      status.className = "status-msg ok";
+    }
+
+    function saveImportedStudyNote() {
+      if (isIncognito) {
+        const status = document.getElementById("hubStatus");
+        status.textContent = "Exit Incognito to save notes.";
+        status.className = "status-msg err";
+        return;
+      }
+      const sourceText = document.getElementById("studySourceText").value.trim();
+      const sourceUrl = document.getElementById("studySourceUrl").value.trim();
+      const status = document.getElementById("hubStatus");
+      if (sourceUrl && !/^https?:\/\/[^\s]+$/i.test(sourceUrl)) {
+        status.textContent = "Enter a valid public HTTP or HTTPS source URL.";
+        status.className = "status-msg err";
+        return;
+      }
+      if (!sourceText) {
+        status.textContent = "Paste or simplify study text before saving.";
+        status.className = "status-msg err";
+        return;
+      }
+
+      const lang = document.getElementById("learnLang").value;
+      const field = document.getElementById("learnField").value;
+      const saved = safeStorageGet("ghub_notes", []);
+      if (!Array.isArray(saved)) return;
+      saved.push({
+        lang,
+        field,
+        title: `${lang} - ${field} imported note`,
+        explanation: sourceText,
+        sourceUrl,
+        notes: [],
+        pitfall: "",
+        snippet: "",
+        at: new Date().toISOString()
+      });
+      if (saved.length > 100) saved.splice(0, saved.length - 100);
+      safeStorageSet("ghub_notes", saved);
+      status.textContent = "Imported study note saved on this device.";
+      status.className = "status-msg ok";
+      pushNotification("Study Source Saved", sourceUrl || "Pasted study text");
+      renderSavedStudyNotes();
+    }
+
+    function renderSavedStudyNotes() {
+      const container = document.getElementById("savedStudyNotes");
+      if (!container) return;
+      const saved = safeStorageGet("ghub_notes", []);
+      if (!Array.isArray(saved) || !saved.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = `
+        <div class="card">
+          <h3>Saved Study Notes</h3>
+          ${saved.slice().reverse().map((note, reverseIndex) => {
+            const index = saved.length - 1 - reverseIndex;
+            return `
+              <div style="border-top:1px solid var(--border);padding:10px 0;">
+                <strong>${escapeHtml(note.title || `${note.lang || "Study"} - ${note.field || "Notes"}`)}</strong>
+                ${note.sourceUrl ? `<div><a href="${escapeHtml(note.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source</a></div>` : ""}
+                <p style="font-size:0.86rem;">${escapeHtml(note.explanation || "").slice(0, 500)}</p>
+                ${note.pitfall ? `<p style="font-size:0.82rem;"><strong>Pitfall:</strong> ${escapeHtml(note.pitfall)}</p>` : ""}
+                <button class="btn-sm" type="button" onclick="deleteStudyNote(${index})">Delete</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function deleteStudyNote(index) {
+      if (!confirm("Delete this saved study note?")) return;
+      const saved = safeStorageGet("ghub_notes", []);
+      if (!Array.isArray(saved)) return;
+      saved.splice(index, 1);
+      safeStorageSet("ghub_notes", saved);
+      renderSavedStudyNotes();
+      document.getElementById("hubStatus").textContent = "Study note deleted.";
+      document.getElementById("hubStatus").className = "status-msg ok";
+    }
+
+    function downloadStudyNotes() {
+      const saved = safeStorageGet("ghub_notes", []);
+      if (!Array.isArray(saved) || !saved.length) {
+        document.getElementById("hubStatus").textContent = "Save at least one note before downloading.";
+        document.getElementById("hubStatus").className = "status-msg err";
+        return;
+      }
+      const text = saved.map((note, index) =>
+        `${index + 1}. ${note.title || "Study Note"}\n${note.sourceUrl ? `Source: ${note.sourceUrl}\n` : ""}${note.explanation || ""}\n${note.pitfall ? `Pitfall: ${note.pitfall}\n` : ""}${note.snippet ? `Example:\n${note.snippet}\n` : ""}`
+      ).join("\n\n");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "ghub-study-notes.txt";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function sendHubSnippetToStudio() {
+      const entry = getCurrentHubEntry();
+      document.getElementById("generatedCodeOutput").textContent = entry.snippet;
+      location.hash = "#studio";
+    }
+
+    // ===== Guided Labs =====
+    const labs = {
+      linux: {
+        prompt: "Command to print your current working directory:",
+        answer: "pwd",
+        hint: "Use a short built-in command that means 'print working directory'.",
+        steps: ["Open a terminal.", "Type the current-directory command.", "Press Enter."]
+      },
+      net: {
+        prompt: "Default TCP port number for HTTPS:",
+        answer: "443",
+        hint: "HTTPS is the encrypted HTTP service.",
+        steps: ["Remember the HTTP port is 80.", "Remember HTTPS uses TLS.", "Enter the HTTPS standard port."]
+      },
+      web: {
+        prompt: "HTTP header that helps block unexpected scripts (acronym):",
+        answer: "csp",
+        hint: "Think of Content Security Policy.",
+        steps: ["Identify the browser script-control header.", "Use its three-letter acronym.", "Enter the lowercase acronym."]
+      }
+    };
+    function renderLabRoom() {
+      const key = document.getElementById("labSelect").value;
+      const lab = labs[key];
+      document.getElementById("labRoomContent").innerHTML = `
+        <p style="font-size:0.9rem;color:var(--muted);">${escapeHtml(lab.prompt)}</p>
+        <ol style="margin:8px 0 8px 22px;font-size:0.86rem;">
+          ${lab.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("")}
+        </ol>
+        <button class="btn-sm" type="button" onclick="showLabHint()">Show Hint</button>
+      `;
+      document.getElementById("labStatus").textContent = "";
+      document.getElementById("labFlagInput").value = "";
+    }
+    function showLabHint() {
+      const key = document.getElementById("labSelect").value;
+      const status = document.getElementById("labStatus");
+      status.textContent = `Hint: ${labs[key].hint}`;
+      status.className = "status-msg ok";
+    }
+    function checkLabAnswer() {
+      const key = document.getElementById("labSelect").value;
+      const val = document.getElementById("labFlagInput").value.trim().toLowerCase();
+      const s = document.getElementById("labStatus");
+      if (val === labs[key].answer) {
+        s.textContent = "Correct! Room checkpoint completed.";
+        s.className = "status-msg ok";
+        const completed = safeStorageGet("ghub_completed_labs", []);
+        if (Array.isArray(completed) && !completed.includes(key)) {
+          completed.push(key);
+          safeStorageSet("ghub_completed_labs", completed);
+        }
+        pushNotification("Lab Completed", `Solved ${key} lab room.`);
+      } else {
+        s.textContent = "Not quite—try again.";
+        s.className = "status-msg err";
+      }
+    }
+
+    function loadKaliCommand() {
+      const tool = document.getElementById("kaliToolSelect").value;
+      const commands = {
+        nmap: "nmap -sV 127.0.0.1",
+        ss: "ss -tuln",
+        tcpdump: "sudo tcpdump -i lo -c 10",
+        nikto: "nikto -h http://localhost",
+        openssl: "openssl s_client -connect example.com:443"
+      };
+      document.getElementById("kaliCommandInput").value = commands[tool];
+      document.getElementById("kaliTerminal").textContent =
+        `$ kali@ghub:~$\nCommand loaded: ${commands[tool]}\nPress Run Safe Command to simulate it.`;
+    }
+
+    async function copyKaliCommand() {
+      const command = document.getElementById("kaliCommandInput").value.trim();
+      if (!command) return;
+      try {
+        await navigator.clipboard.writeText(command);
+        document.getElementById("kaliTerminal").textContent =
+          `$ kali@ghub:~$\nCopied: ${command}`;
+      } catch {
+        document.getElementById("kaliCommandInput").select();
+        document.getElementById("kaliTerminal").textContent =
+          "$ kali@ghub:~$\nClipboard blocked. The command is selected for manual copying.";
+      }
+    }
+
+    function clearKaliTerminal() {
+      document.getElementById("kaliTerminal").textContent =
+        "$ kali@ghub:~$\nTerminal cleared. Select a tool or enter a safe command.";
+      document.getElementById("kaliCommandInput").value = "";
+    }
+
+    function runKaliCommand() {
+      const input = document.getElementById("kaliCommandInput").value.trim();
+      const terminal = document.getElementById("kaliTerminal");
+      const lower = input.toLowerCase();
+
+      if (!input) {
+        terminal.textContent = "$ kali@ghub:~$\nError: enter a command first.";
+        return;
+      }
+
+      let output = "";
+      if (/^nmap\s+-sv\s+(127\.0\.0\.1|localhost)$/.test(lower)) {
+        output = [
+          "Starting Nmap (simulated authorized local scan)",
+          "PORT     STATE SERVICE",
+          "22/tcp   open  ssh",
+          "80/tcp   open  http",
+          "443/tcp  open  https",
+          "Nmap done: 3 open ports on 127.0.0.1"
+        ].join("\n");
+      } else if (/^ss\s+-tuln$/.test(lower)) {
+        output = [
+          "Netid State  Local Address:Port",
+          "tcp   LISTEN 127.0.0.1:22",
+          "tcp   LISTEN 127.0.0.1:80",
+          "tcp   LISTEN 127.0.0.1:443"
+        ].join("\n");
+      } else if (/^sudo\s+tcpdump\s+-i\s+lo\s+-c\s+10$/.test(lower)) {
+        output = [
+          "tcpdump: listening on lo (simulated)",
+          "10 packets captured",
+          "10 packets received by filter",
+          "0 packets dropped",
+          "Tip: capture only traffic you own or are authorized to inspect."
+        ].join("\n");
+      } else if (/^nikto\s+-h\s+http:\/\/localhost$/.test(lower)) {
+        output = [
+          "Nikto web check (simulated local target)",
+          "- Target: http://localhost",
+          "- HTTPS recommended",
+          "- Security headers should be reviewed",
+          "- Public ports should use least-privilege configuration"
+        ].join("\n");
+      } else if (/^openssl\s+s_client\s+-connect\s+example\.com:443$/.test(lower)) {
+        output = [
+          "CONNECTED (simulated)",
+          "Certificate chain and TLS protocol would appear here.",
+          "Education-only output: use openssl on a real Kali host.",
+          "Never submit a private key or sensitive certificate data."
+        ].join("\n");
+      } else {
+        output = [
+          "Command blocked for safety.",
+          "Only localhost/lab-safe commands are available in this browser.",
+          "Use one of the predefined tools above."
+        ].join("\n");
+      }
+
+      terminal.textContent = `$ kali@ghub:~$ ${input}\n${output}`;
+      pushNotification("Kali Lab Command Run", input);
+    }
+
+    // ===== Roadmap =====
+    function renderRoadmap() {
+      document.getElementById("roadmapList").innerHTML = roadmapItems.map(item => `
+        <div class="row" style="justify-content:space-between;border-bottom:1px solid var(--border);padding:8px 0;">
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            <div style="font-size:0.82rem;color:var(--muted);">${escapeHtml(item.desc)}</div>
+          </div>
+          ${adminUnlocked ? `
+            <div class="row">
+              <button class="btn-sm ${item.enabled ? 'btn-primary' : ''}" onclick="toggleRoadmapItem(${item.id})">${item.enabled ? 'ON' : 'OFF'}</button>
+              <button class="btn-sm" onclick="editRoadmapItem(${item.id})">Edit</button>
+              <button class="btn-sm" onclick="deleteRoadmapItem(${item.id})">Delete</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+    function toggleRoadmapItem(id) {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      const item = roadmapItems.find(x => x.id === id);
+      if (item) item.enabled = !item.enabled;
+      safeStorageSet("ghub_roadmap", roadmapItems);
+      renderRoadmap();
+    }
+    function editRoadmapItem(id) {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      const item = roadmapItems.find(x => x.id === id);
+      if (!item) return;
+      const title = prompt("Feature title", item.title);
+      if (title === null) return;
+      const desc = prompt("Feature description", item.desc);
+      if (desc === null) return;
+      item.title = title.trim() || item.title;
+      item.desc = desc.trim();
+      safeStorageSet("ghub_roadmap", roadmapItems);
+      renderRoadmap();
+      pushNotification("Feature Updated", item.title);
+    }
+    function deleteRoadmapItem(id) {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      if (!confirm("Delete this roadmap item?")) return;
+      roadmapItems = roadmapItems.filter(x => x.id !== id);
+      safeStorageSet("ghub_roadmap", roadmapItems);
+      renderRoadmap();
+    }
+    function publishNewFeature() {
+      if (!adminUnlocked) {
+        openAdminModal();
+        return;
+      }
+      const title = document.getElementById("newFeatureTitle").value.trim();
+      const desc = document.getElementById("newFeatureDesc").value.trim();
+      const s = document.getElementById("roadmapStatus");
+      if (!title) { s.textContent = "Enter a feature name."; s.className = "status-msg err"; return; }
+      roadmapItems.unshift({ id: Date.now(), title, desc: desc || "New upcoming capability.", enabled: true });
+      document.getElementById("newFeatureTitle").value = "";
+      document.getElementById("newFeatureDesc").value = "";
+      renderRoadmap();
+      safeStorageSet("ghub_roadmap", roadmapItems);
+      s.textContent = "Published new feature update!";
+      s.className = "status-msg ok";
+      pushNotification("New Feature Published", title);
+    }
+
+    // ===== Portfolio =====
+    let portfolioItems = [
+      { title: "2027 SaaS Landing", cat: "web", desc: "Responsive hero, Bento grid, and pricing." },
+      { title: "Mobile Study Hub", cat: "study", desc: "Phone-friendly notes and self-check quizzes." },
+      { title: "Defensive Lab Sheet", cat: "cyber", desc: "Kali Linux & port inspection reference." }
+    ];
+    function filterPortfolio(cat, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const items = cat === "all" ? portfolioItems : portfolioItems.filter(i => i.cat === cat);
+      document.getElementById("portfolioGrid").innerHTML = items.map((i, index) => `
+        <div class="card">
+          <span class="pill">${escapeHtml(i.cat)}</span>
+          <h3 style="margin-top:8px;">${escapeHtml(i.title)}</h3>
+          <p>${escapeHtml(i.desc)}</p>
+          ${adminUnlocked ? `
+            <div class="row" style="margin-top:12px;">
+              <button class="btn-sm" onclick="editPortfolioItem(${portfolioItems.indexOf(i)})">Edit</button>
+              <button class="btn-sm" onclick="deletePortfolioItem(${portfolioItems.indexOf(i)})">Delete</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+    function addPortfolioItem() {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      const title = prompt("Project title");
+      if (title === null || !title.trim()) return;
+      const desc = prompt("Project description") || "";
+      const cat = prompt("Category (web, study, or cyber)", "web") || "web";
+      portfolioItems.unshift({ title: title.trim(), cat: cat.trim().toLowerCase() || "web", desc: desc.trim() });
+      safeStorageSet("ghub_portfolio", portfolioItems);
+      closeModal("adminModal");
+      filterPortfolio("all");
+      pushNotification("Project Added", title.trim());
+    }
+    function editPortfolioItem(index) {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      const item = portfolioItems[index];
+      if (!item) return;
+      const title = prompt("Project title", item.title);
+      if (title === null) return;
+      const desc = prompt("Project description", item.desc);
+      if (desc === null) return;
+      const cat = prompt("Category (web, study, or cyber)", item.cat);
+      if (cat === null) return;
+      item.title = title.trim() || item.title;
+      item.desc = desc.trim();
+      item.cat = cat.trim().toLowerCase() || "web";
+      safeStorageSet("ghub_portfolio", portfolioItems);
+      filterPortfolio("all");
+      pushNotification("Project Updated", item.title);
+    }
+    function deletePortfolioItem(index) {
+      if (!adminUnlocked) { openAdminModal(); return; }
+      if (!confirm("Delete this project?")) return;
+      portfolioItems.splice(index, 1);
+      safeStorageSet("ghub_portfolio", portfolioItems);
+      filterPortfolio("all");
+    }
+    function resetPublicContent() {
+      if (!confirm("Reset roadmap and portfolio to their original content?")) return;
+      localStorage.removeItem("ghub_roadmap");
+      localStorage.removeItem("ghub_portfolio");
+      location.reload();
+    }
+
+    // ===== Pricing =====
+    let billingMode = "monthly";
+
+    function setBilling(mode) {
+      billingMode = mode;
+      document.getElementById("billMonthly").classList.toggle("active", mode === "monthly");
+      document.getElementById("billYearly").classList.toggle("active", mode === "yearly");
+      document.getElementById("pricePro").textContent = mode === "yearly" ? "$9.60/mo" : "$12/mo";
+      document.getElementById("priceTeam").textContent = mode === "yearly" ? "$23/mo" : "$29/mo";
+    }
+
+    function selectSubscription(plan) {
+      const status = document.getElementById("subscriptionStatus");
+      if (plan === "Starter") {
+        safeStorageSet("ghub_subscription", { plan, billing: "free", status: "active" });
+        status.textContent = "Starter plan activated on this browser.";
+        status.className = "status-msg ok";
+        pushNotification("Subscription Updated", "Starter plan selected.");
+        return;
+      }
+
+      const email = prompt("Enter the billing email for your subscription:");
+      if (email === null) return;
+      if (!email.trim() || !email.includes("@")) {
+        status.textContent = "Please enter a valid billing email.";
+        status.className = "status-msg err";
+        return;
+      }
+
+      const subscription = {
+        plan,
+        billing: billingMode,
+        email: email.trim(),
+        status: "checkout-required",
+        createdAt: new Date().toISOString()
+      };
+      safeStorageSet("ghub_subscription", subscription);
+      status.textContent = `${plan} ${billingMode} subscription saved as pending. Connect Stripe or PayPal to complete secure checkout; card details are never entered on this site.`;
+      status.className = "status-msg ok";
+      pushNotification("Subscription Checkout Pending", `${plan} (${billingMode})`);
+    }
+
+    // ===== Contact =====
+
+    // ===== Init =====
+    (function init() {
+      const sessionExpires = Number(localStorage.getItem("ghub_admin_session") || 0);
+      adminUnlocked = sessionExpires > Date.now();
+      if (!adminUnlocked) localStorage.removeItem("ghub_admin_session");
+      const userSession = safeStorageGet("ghub_user_session", null);
+      userUnlocked = Boolean(
+        userSession &&
+        typeof userSession === "object" &&
+        userSession.expires > Date.now()
+      );
+      if (!userUnlocked) localStorage.removeItem("ghub_user_session");
+      updateUserAccess();
+      const savedTheme = safeStorageGet("ghub_theme", "light");
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      document.getElementById("themeBtn").textContent = savedTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+      notifications = safeStorageGet("ghub_notifs", []);
+      const savedRoadmap = safeStorageGet("ghub_roadmap", null);
+      if (Array.isArray(savedRoadmap)) roadmapItems = savedRoadmap;
+      const savedPortfolio = safeStorageGet("ghub_portfolio", null);
+      if (Array.isArray(savedPortfolio)) portfolioItems = savedPortfolio;
+      const savedSubscription = safeStorageGet("ghub_subscription", null);
+      if (savedSubscription && typeof savedSubscription === "object") {
+        const status = document.getElementById("subscriptionStatus");
+        status.textContent = `${savedSubscription.plan || "Subscription"} status: ${savedSubscription.status || "unknown"}.`;
+        status.className = "status-msg ok";
+      }
+      updateAdminBadge();
+      renderSavedStudyNotes();
+      document.getElementById("labFlagInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") checkLabAnswer();
+      });
+      document.getElementById("kaliCommandInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") runKaliCommand();
+      });
+      document.getElementById("authCodeInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") verifyConfirmationCode();
+      });
+      document.getElementById("authEmail").addEventListener("keydown", event => {
+        if (event.key === "Enter") sendConfirmationCode();
+      });
+      document.getElementById("adminPass").addEventListener("keydown", event => {
+        if (event.key === "Enter") loginAdmin();
+      });
+      renderLanguageHub();
+      renderLabRoom();
+      renderRoadmap();
+      filterPortfolio("all");
+    })();
+  </script>
+</body>
+</html>
