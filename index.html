@@ -371,7 +371,6 @@
         <button class="btn-sm" id="phoneModeBtn" onclick="togglePhoneMode()" title="Toggle Phone Study Mode">📱 Phone View</button>
         <button class="btn-sm" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
         <button class="btn-sm" id="authNavBtn" onclick="toggleUserLogin()">Sign In</button>
-        <button class="btn-sm btn-primary" onclick="openAdminModal()">Admin <span id="adminBadge" class="badge">0</span></button>
       </div>
     </nav>
   </div>
@@ -794,7 +793,8 @@ Click Run Safe Command to start the local learning simulator.</pre>
     }
     function updateAdminBadge() {
       const unread = notifications.filter(n => n.unread).length;
-      document.getElementById("adminBadge").textContent = unread;
+      const badge = document.getElementById("adminBadge");
+      if (badge) badge.textContent = unread;
     }
     function renderNotifications() {
       const list = document.getElementById("adminNotifList");
@@ -859,6 +859,10 @@ Click Run Safe Command to start the local learning simulator.</pre>
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         document.querySelectorAll(".modal-backdrop.open").forEach(modal => modal.classList.remove("open"));
+      }
+      if (event.ctrlKey && event.altKey && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        openAdminModal();
       }
     });
 
